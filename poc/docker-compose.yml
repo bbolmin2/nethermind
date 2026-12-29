@@ -1,0 +1,48 @@
+# 2.3.0 is what nethermind/nethermind:latest pointed to on 2026-12-29. Pinned by digest so results stay reproducible.
+x-node: &node
+  image: ${NM_IMAGE:-nethermind/nethermind:2.3.0@sha256:659265e18d98c0d0acd3876d54d2c5177f5a57b0ab18c8ede66c19a8292bbd6f}
+  volumes:
+    - ./config/node.json:/poc/node.json:ro
+    - ./.run/genesis.json:/poc/genesis.json:ro
+    - ./.run/jwt.hex:/poc/jwt.hex:ro
+  mem_limit: ${NM_MEM:-4g}
+
+services:
+  node-a:
+    <<: *node
+    command:
+      - --config=/poc/node.json
+      - --log=${NM_LOG:-info}
+      - --KeyStore.TestNodeKey=${NODE_A_KEY:?run through poc.py}
+      - --Network.ExternalIp=172.30.99.10
+      - --Network.StaticPeers=${NODE_B_ENODE:?run through poc.py}
+    ports:
+      - 127.0.0.1:18545:8545
+      - 127.0.0.1:18551:8551
+      - 127.0.0.1:13030:30303
+    networks:
+      poc: { ipv4_address: 172.30.99.10 }
+  node-b:
+    <<: *node
+    command:
+      - --config=/poc/node.json
+      - --log=${NM_LOG:-info}
+      - --KeyStore.TestNodeKey=${NODE_B_KEY:?run through poc.py}
+      - --Network.ExternalIp=172.30.99.11
+      - --Network.StaticPeers=${NODE_A_ENODE:?run through poc.py}
+    ports:
+      - 127.0.0.1:28545:8545
+      - 127.0.0.1:28551:8551
+      - 127.0.0.1:23030:30303
+    networks:
+      poc: { ipv4_address: 172.30.99.11 }
+
+networks:
+  poc:
+    driver: bridge
+    driver_opts:
+      # No NAT: the nodes cannot open connections to the internet, only host -> container ports work.
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 172.30.99.0/24

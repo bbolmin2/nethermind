@@ -1,0 +1,41 @@
+{
+  "Init": {
+    "ChainSpecPath": "/poc/genesis.json",
+    "BaseDbPath": "nethermind_db/poc",
+    "LogFileName": "poc.log",
+    "DiscoveryEnabled": false,
+    "PeerManagerEnabled": true
+  },
+  "Network": {
+    "OnlyStaticPeers": true,
+    "EnableExternalIpResolution": false,
+    "EnableUPnP": false,
+    "FilterPeersByRecentIp": false,
+    "FilterPeersBySameSubnet": false
+  },
+  "Sync": {
+    "NetworkingEnabled": true,
+    "SynchronizationEnabled": true,
+    "FastSync": false,
+    "SnapSync": false
+  },
+  "Blocks": {
+    "TargetBlockGasLimit": 60000000
+  },
+  "Merge": {
+    "Enabled": true
+  },
+  "Metrics": {
+    "Enabled": false
+  },
+  "JsonRpc": {
+    "Enabled": true,
+    "Host": "0.0.0.0",
+    "Port": 8545,
+    "EnabledModules": ["Admin", "Debug", "Eth", "Net", "Parity", "Proof", "Trace", "TxPool", "Web3"],
+    "EngineHost": "0.0.0.0",
+    "EnginePort": 8551,
+    "EngineEnabledModules": ["Net", "Eth", "Engine", "Web3", "Client"],
+    "JwtSecretFile": "/poc/jwt.hex"
+  }
+}
